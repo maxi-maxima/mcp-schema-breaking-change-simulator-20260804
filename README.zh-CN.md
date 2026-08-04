@@ -15,6 +15,7 @@ MCP adoption is accelerating while Reddit/HN discussions keep highlighting secur
 ```bash
 python src/mcp_schema_breaking_change_simulator.py --help
 python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json examples/new_schema.json
+python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json examples/new_schema.json --format markdown
 python src/mcp_schema_breaking_change_simulator.py examples/old_manifest.json examples/new_manifest.json --tool search_graph
 python tests/test_cli.py
 ```
