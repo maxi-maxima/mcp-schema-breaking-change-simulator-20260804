@@ -1,0 +1,22 @@
+{
+  "tools": [
+    {
+      "name": "search_graph",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "query",
+          "scope"
+        ],
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}

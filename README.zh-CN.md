@@ -14,7 +14,8 @@ MCP adoption is accelerating while Reddit/HN discussions keep highlighting secur
 
 ```bash
 python src/mcp_schema_breaking_change_simulator.py --help
-python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json
+python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json examples/new_schema.json
+python src/mcp_schema_breaking_change_simulator.py examples/old_manifest.json examples/new_manifest.json --tool search_graph
 python tests/test_cli.py
 ```
 
@@ -23,12 +24,17 @@ python tests/test_cli.py
 示例输入位于 `examples/`，可运行：
 
 ```bash
-python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json
+python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json examples/new_schema.json
+```
+
+如果 schema 嵌在 MCP manifest 中，可以传入工具名：
+
+```bash
+python src/mcp_schema_breaking_change_simulator.py examples/old_manifest.json examples/new_manifest.json --tool search_graph
 ```
 
 ## 路线图
 
-- Read full MCP tool manifests
 - Generate compatibility prompts
 - GitHub Action mode
 

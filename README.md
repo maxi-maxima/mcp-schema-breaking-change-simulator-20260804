@@ -12,7 +12,8 @@ No third-party dependencies are required. Use Python 3.10+.
 
 ```bash
 python src/mcp_schema_breaking_change_simulator.py --help
-python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json
+python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json examples/new_schema.json
+python src/mcp_schema_breaking_change_simulator.py examples/old_manifest.json examples/new_manifest.json --tool search_graph
 python tests/test_cli.py
 ```
 
@@ -21,12 +22,17 @@ python tests/test_cli.py
 Sample input lives in `examples/`. Example command:
 
 ```bash
-python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json
+python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json examples/new_schema.json
+```
+
+To compare schemas embedded in MCP manifests, pass the tool name:
+
+```bash
+python src/mcp_schema_breaking_change_simulator.py examples/old_manifest.json examples/new_manifest.json --tool search_graph
 ```
 
 ## Roadmap
 
-- Read full MCP tool manifests
 - Generate compatibility prompts
 - GitHub Action mode
 
