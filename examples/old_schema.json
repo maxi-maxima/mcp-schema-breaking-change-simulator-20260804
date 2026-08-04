@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "query": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "fast",
+        "deep"
+      ]
+    },
+    "limit": {
+      "type": "integer"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "required": [
+    "query",
+    "workspace"
+  ],
+  "properties": {
+    "query": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "deep"
+      ]
+    },
+    "workspace": {
+      "type": "string"
+    }
+  }
+}
