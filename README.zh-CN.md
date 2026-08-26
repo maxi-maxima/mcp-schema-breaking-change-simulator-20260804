@@ -16,6 +16,7 @@ MCP adoption is accelerating while Reddit/HN discussions keep highlighting secur
 python src/mcp_schema_breaking_change_simulator.py --help
 python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json examples/new_schema.json
 python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json examples/new_schema.json --format markdown
+python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json examples/new_schema.json --format prompt
 python src/mcp_schema_breaking_change_simulator.py examples/old_manifest.json examples/new_manifest.json --tool search_graph
 python tests/test_cli.py
 ```
@@ -34,9 +35,14 @@ python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json exam
 python src/mcp_schema_breaking_change_simulator.py examples/old_manifest.json examples/new_manifest.json --tool search_graph
 ```
 
+如果要把兼容性修复交给 Agent 或维护者，可以生成简洁修复提示词：
+
+```bash
+python src/mcp_schema_breaking_change_simulator.py examples/old_schema.json examples/new_schema.json --format prompt
+```
+
 ## 路线图
 
-- Generate compatibility prompts
 - GitHub Action mode
 
 ## 许可证

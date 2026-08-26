@@ -91,13 +91,36 @@ def render_markdown(issues):
     return '\n'.join(lines)
 
 
+def render_prompt(issues):
+    summary = summarize(issues)
+    lines = [
+        'You are updating an MCP client, prompt, or tool-call fixture for a changed input schema.',
+        '',
+        f"Breaking changes: {summary.get('breaking', 0)}",
+        f"Safe changes: {summary.get('safe', 0)}",
+        '',
+        'Required work:',
+        '- Update every hard-coded tool call, example, test fixture, and prompt instruction that uses the old schema.',
+        '- Preserve behavior for unchanged fields.',
+        '- Add or update regression coverage for each breaking change below.',
+        '',
+        'Schema changes:',
+    ]
+    if not issues:
+        lines.append('- No schema differences were detected.')
+    for issue in issues:
+        detail = f" ({issue['detail']})" if issue.get('detail') else ''
+        lines.append(f"- {issue['severity']}: {issue['kind']} on `{issue['field']}`{detail}")
+    return '\n'.join(lines)
+
+
 def main():
     p = argparse.ArgumentParser(description='Compare MCP JSON schemas and flag breaking changes before agents rely on them.')
     p.add_argument('old')
     p.add_argument('new')
     p.add_argument('--tool', help='extract this tool input schema from MCP manifests')
     p.add_argument('--json', action='store_true', help='emit legacy JSON output')
-    p.add_argument('--format', choices=['text', 'json', 'markdown'], default='text', help='output format')
+    p.add_argument('--format', choices=['text', 'json', 'markdown', 'prompt'], default='text', help='output format')
     a = p.parse_args()
     try:
         old = load_schema(a.old, a.tool)
@@ -111,6 +134,8 @@ def main():
         print(json.dumps({'breaking_count': score, 'summary': summarize(issues), 'issues': [legacy_issue(i) for i in issues]}, indent=2))
     elif output_format == 'markdown':
         print(render_markdown(issues))
+    elif output_format == 'prompt':
+        print(render_prompt(issues))
     else:
         print(f'Breaking changes: {score}')
         for i in issues:

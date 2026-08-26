@@ -31,6 +31,13 @@ assert markdown.returncode == 1
 assert '# MCP schema compatibility report' in markdown.stdout
 assert '| breaking | removed-field |' in markdown.stdout
 
+prompt_cmd = cli + [str(root / 'examples' / 'old_schema.json'), str(root / 'examples' / 'new_schema.json'), '--format', 'prompt']
+prompt = subprocess.run(prompt_cmd, text=True, capture_output=True)
+assert prompt.returncode == 1
+assert 'You are updating an MCP client' in prompt.stdout
+assert 'Add or update regression coverage' in prompt.stdout
+assert 'breaking: removed-field on `limit`' in prompt.stdout
+
 missing = subprocess.run(manifest[:-2] + ['missing_tool'], text=True, capture_output=True)
 assert missing.returncode == 2 and 'not found' in missing.stderr
 print('ok mcp-schema-breaking-change-simulator')
