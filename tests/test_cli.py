@@ -2,6 +2,7 @@ import json
 import pathlib
 import subprocess
 import sys
+import tempfile
 
 root = pathlib.Path(__file__).resolve().parents[1]
 cli = [sys.executable, str(root / 'src' / 'mcp_schema_breaking_change_simulator.py')]
@@ -40,4 +41,32 @@ assert 'breaking: removed-field on `limit`' in prompt.stdout
 
 missing = subprocess.run(manifest[:-2] + ['missing_tool'], text=True, capture_output=True)
 assert missing.returncode == 2 and 'not found' in missing.stderr
+
+
+def check_enum(old, new, expected):
+    with tempfile.TemporaryDirectory() as directory:
+        paths = []
+        for filename, values in [('old.json', old), ('new.json', new)]:
+            path = pathlib.Path(directory) / filename
+            schema = {'properties': {'mode': {'enum': values}}}
+            path.write_text(json.dumps(schema), encoding='utf-8')
+            paths.append(str(path))
+        result = subprocess.run(cli + paths + ['--json'], text=True, capture_output=True)
+    assert not result.stderr, result.stderr
+    report = json.loads(result.stdout)
+    if expected is None:
+        assert result.returncode == 0 and report['issues'] == []
+    else:
+        assert result.returncode == 1 and report['breaking_count'] == 1
+        assert report['issues'] == [['breaking', 'enum-values-removed', 'mode', expected]]
+
+
+check_enum([True, 1, False, 0], [1, 0], 'false,true')
+check_enum([1, 2], [2], '1')
+check_enum(['1', 1, None, 'keep'], ['keep'], '"1",1,null')
+check_enum([{'b': [False, None], 'a': 1}], [{'a': 1.0, 'b': [False, None]}], None)
+check_enum([{'a': [True]}, [1, 2]], [{'a': [1]}, [2, 1]], '[1,2],{"a":[true]}')
+check_enum(['z', 'a', 'keep'], ['keep'], 'a,z')
+check_enum(['', 'keep'], ['keep'], '""')
+check_enum([0, 1, None], [None, 1.0, 0.0, False], None)
 print('ok mcp-schema-breaking-change-simulator')

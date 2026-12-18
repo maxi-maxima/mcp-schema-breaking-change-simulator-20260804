@@ -29,6 +29,30 @@ def enums(s):
     return {k: tuple(v.get('enum', [])) for k, v in (s.get('properties') or {}).items() if isinstance(v, dict) and 'enum' in v}
 
 
+def enum_key(value):
+    """Use JSON equality, including inside arrays and unordered objects."""
+    if isinstance(value, dict):
+        return 'object', frozenset((k, enum_key(v)) for k, v in value.items())
+    if isinstance(value, list):
+        return 'array', tuple(enum_key(v) for v in value)
+    if isinstance(value, bool):
+        return 'boolean', value  # In Python, True == 1 and False == 0.
+    return value
+
+
+def removed_enum_detail(old, new):
+    removed = {enum_key(v): v for v in old}
+    for value in new:
+        removed.pop(enum_key(value), None)
+    if not removed:
+        return ''
+    # Preserve the existing string-only report. Quote strings in mixed enums.
+    if all(isinstance(v, str) and v for v in old + new):
+        return ','.join(sorted(removed.values()))
+    values = (json.dumps(v, sort_keys=True, separators=(',', ':')) for v in removed.values())
+    return ','.join(sorted(values))
+
+
 def issue_record(severity, kind, field, detail=''):
     return {'severity': severity, 'kind': kind, 'field': field, 'detail': detail}
 
@@ -47,9 +71,9 @@ def compare(old, new):
             issues.append(issue_record('breaking', 'type-changed', f, f'{ot}->{nt}'))
     oe, ne = enums(old), enums(new)
     for f in sorted(set(oe) & set(ne)):
-        removed = set(oe[f]) - set(ne[f])
+        removed = removed_enum_detail(oe[f], ne[f])
         if removed:
-            issues.append(issue_record('breaking', 'enum-values-removed', f, ','.join(sorted(removed))))
+            issues.append(issue_record('breaking', 'enum-values-removed', f, removed))
     for f in sorted(newp - oldp):
         if f in required(new):
             issues.append(issue_record('breaking', 'added-required-field', f))
